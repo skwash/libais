@@ -33,6 +33,28 @@ class Ais6FieldsTest(unittest.TestCase):
 
 class Ais8FieldsTest(unittest.TestCase):
 
+  def testAis8_1_19TrafficSignal(self):
+    for payload, spares in (
+        ('81mg=5@0Dm1@9<?DPCD>00000000000osa84mLdA6jQ', None),
+        ('81mg=5@0Dm1@9<?DPCD>00000000000osa84mLdA6jQ00000@00008000034',
+         [1, 2, 3, 4])):
+      msg = ais.decode(payload, 0)
+      self.assertEqual((1, 19), (msg['dac'], msg['fi']))
+      self.assertEqual(321, msg['link_id'])
+      self.assertEqual('PILOT STN' + '@' * 11, msg['name'])
+      self.assertAlmostEqual(-70.5, msg['x'], places=4)
+      self.assertAlmostEqual(42.25, msg['y'], places=4)
+      self.assertEqual(2, msg['status'])
+      self.assertEqual(4, msg['signal'])
+      self.assertEqual((13, 37), (msg['utc_hour_next'], msg['utc_min_next']))
+      self.assertEqual(1, msg['next_signal'])
+      if spares:
+        self.assertEqual(spares, [msg['spare2_%d' % i] for i in range(4)])
+
+  def testAis8_1_19BadBitCountRaises(self):
+    self.assertRaisesRegex(ais.DecodeError, '8:1:19 AIS_ERR_BAD_BIT_COUNT',
+                           ais.decode, '81mg=5@0Dm1@9<?DPCD>0000000', 0)
+
   def testAis8_1_24NextPorts(self):
     msg = ais.decode(
         '81mg=5@0F050ubaQ7abaW<QQPT0V00000000000000000000000000000000', 0)
