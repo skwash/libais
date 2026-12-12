@@ -26,7 +26,10 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
-    if(NOT MSVC)
+    if(MSVC)
+        # The vendored gtest uses std::tr1::tuple, which MSVC lacks in C++17 and later.
+        add_compile_definitions(GTEST_USE_OWN_TR1_TUPLE=1)
+    else()
         add_compile_options(-Wno-deprecated-copy)
     endif()
     add_subdirectory(third_party/gmock)
