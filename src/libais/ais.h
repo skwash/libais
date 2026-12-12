@@ -602,7 +602,6 @@ class Ais6 : public AisMsg {
  protected:
   Ais6() = default;
 };
-std::ostream& operator<< (std::ostream &o, const Ais6 &msg);
 
 // http://www.e-navigation.nl/content/monitoring-aids-navigation
 // Zeni Lite Buoy Co., Ltd buoy status.
@@ -619,7 +618,6 @@ class Ais6_0_0 : public Ais6 {
 
   Ais6_0_0(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais6_0_0 &msg);
 
 // Text message.  ITU 1371-1
 class Ais6_1_0 : public Ais6 {
@@ -631,7 +629,6 @@ class Ais6_1_0 : public Ais6 {
 
   Ais6_1_0(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais6_1_0 &msg);
 
 // Application ack.  ITU 1371-1
 class Ais6_1_1 : public Ais6 {
@@ -642,7 +639,6 @@ class Ais6_1_1 : public Ais6 {
 
   Ais6_1_1(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais6_1_1 &msg);
 
 // Interrogation for a DAC/FI.  ITU 1371-1
 class Ais6_1_2 : public Ais6 {
@@ -653,7 +649,6 @@ class Ais6_1_2 : public Ais6 {
 
   Ais6_1_2(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais6_1_2 &msg);
 
 // Capability interogation.  ITU 1371-1
 class Ais6_1_3 : public Ais6 {
@@ -665,7 +660,6 @@ class Ais6_1_3 : public Ais6 {
 
   Ais6_1_3(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais6_1_3 &msg);
 
 // Capability interogation reply.  ITU 1371-1
 // 5.4 International function message 4: Capability reply
@@ -682,7 +676,6 @@ class Ais6_1_4 : public Ais6 {
 
   Ais6_1_4(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais6_1_4 &msg);
 
 // International function message 5: Application ack to addr binary message.
 class Ais6_1_5 : public Ais6 {
@@ -722,7 +715,6 @@ class Ais6_1_12 : public Ais6 {
 
   Ais6_1_12(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais6_1_12 &msg);
 
 
 class Ais6_1_14_Window {
@@ -747,7 +739,6 @@ class Ais6_1_14 : public Ais6 {
 
   Ais6_1_14(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais6_1_14 &msg);
 
 
 // IMO Circ 289 Clearance time to enter port
@@ -765,7 +756,6 @@ class Ais6_1_18 : public Ais6 {
 
   Ais6_1_18(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais6_1_18 &msg);
 
 
 // IMO Circ 289 Berthing data
@@ -787,7 +777,6 @@ class Ais6_1_20 : public Ais6 {
 
   Ais6_1_20(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais6_1_20 &msg);
 
 class Ais6_1_25_Cargo {
  public:
@@ -820,7 +809,6 @@ class Ais6_1_25 : public Ais6 {
 
   Ais6_1_25(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais6_1_25 &msg);
 
 // TODO(schwehr): Addressed sensor report 6_1_26.
 // TODO(schwehr): IMO Circ 289 Route information 6_1_28.
@@ -853,7 +841,6 @@ class Ais6_1_32 : public Ais6 {
 
   Ais6_1_32(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais6_1_32 &msg);
 
 // Number of persons on board.  ITU 1371-1
 class Ais6_1_40 : public Ais6 {
@@ -863,7 +850,6 @@ class Ais6_1_40 : public Ais6 {
 
   Ais6_1_40(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais6_1_40 &msg);
 
 //////////////////////////////////////////////////////////////////////
 
@@ -893,7 +879,6 @@ class Ais8 : public AisMsg {
  protected:
   Ais8() = default;
 };
-std::ostream& operator<< (std::ostream &o, const Ais8 &msg);
 
 // Text telegram ITU 1371-1
 class Ais8_1_0 : public Ais8 {
@@ -905,7 +890,6 @@ class Ais8_1_0 : public Ais8 {
 
   Ais8_1_0(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais8_1_0 &msg);
 
 // 8_1_1 No message
 // 8_1_2 No message
@@ -956,7 +940,6 @@ class Ais8_1_11 : public Ais8 {
 
   Ais8_1_11(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais8_1_11 &msg);
 
 
 // IMO Circ 236 Fairway closed - Not to be transmitted after 2012-Jan-01
@@ -981,7 +964,6 @@ class Ais8_1_13 : public Ais8 {
 
   Ais8_1_13(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais8_1_13 &msg);
 
 // IMO Circ 236 Extended ship static and voyage data
 // Not to be transmitted after 2012-Jan-01
@@ -992,7 +974,6 @@ class Ais8_1_15 : public Ais8 {
 
   Ais8_1_15(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais8_1_15 &msg);
 
 // IMO Circ 236 Number of persons on board
 class Ais8_1_16 : public Ais8 {
@@ -1002,7 +983,6 @@ class Ais8_1_16 : public Ais8 {
 
   Ais8_1_16(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais8_1_16 &msg);
 
 class Ais8_1_17_Target {
  public:
@@ -1024,7 +1004,6 @@ class Ais8_1_17 : public Ais8 {
 
   Ais8_1_17(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais8_1_17 &msg);
 
 // No 8_1_18
 
@@ -1043,7 +1022,6 @@ class Ais8_1_19 : public Ais8 {
 
   Ais8_1_19(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais8_1_19 &msg);
 
 // No message 8_1_20
 
@@ -1122,7 +1100,6 @@ class Ais8_1_21 : public Ais8 {
 
   Ais8_1_21(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais8_1_21 &msg);
 
 
 const size_t AIS8_1_22_NUM_NAMES = 128;
@@ -1259,7 +1236,6 @@ class Ais8_1_22 : public Ais8 {
 
   Ais8_1_22(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream& o, Ais8_1_22 const& msg);
 
 // No message 8_1_23
 
@@ -1288,7 +1264,6 @@ class Ais8_1_24 : public Ais8 {
 
   Ais8_1_24(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais8_1_24 &msg);
 
 // No message 8_1_25
 
@@ -1529,7 +1504,6 @@ class Ais8_1_26 : public Ais8 {
   Ais8_1_26(const char *nmea_payload, size_t pad);
   ~Ais8_1_26() override;
 };
-std::ostream& operator<< (std::ostream &o, const Ais8_1_26 &msg);
 
 
 // IMO Circ 289 Route information
@@ -1547,7 +1521,6 @@ class Ais8_1_27 : public Ais8 {
 
   Ais8_1_27(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais8_1_27 &msg);
 
 
 //  No message 8_1_28
@@ -1562,7 +1535,6 @@ class Ais8_1_29 : public Ais8 {
 
   Ais8_1_29(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais8_1_29 &msg);
 
 
 // No message 8_1_30
@@ -1615,7 +1587,6 @@ class Ais8_1_31 : public Ais8 {
 
   Ais8_1_31(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais8_1_31 &msg);
 
 // TODO(schwehr): Persons on board ITU 1371-1 8_1_40.
 
@@ -1880,7 +1851,6 @@ class Ais8_366_22 : public Ais8 {
 
   Ais8_366_22(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream& o, Ais8_366_22 const& msg);
 
 const size_t AIS8_366_22_NUM_NAMES = 128;
 extern const std::array<const char * const, AIS8_366_22_NUM_NAMES> ais8_366_22_notice_names;
@@ -1990,7 +1960,6 @@ class Ais8_367_22 : public Ais8 {
 
   Ais8_367_22(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream& o, Ais8_367_22 const& msg);
 
 // SSW Satellite Ship Weather 1-Slot Version
 // https://www.e-navigation.nl/content/satellite-ship-weather
@@ -2412,7 +2381,6 @@ class Ais9 : public AisMsg {
 
   Ais9(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais9 &msg);
 
 // 10 ":" - UTC and date inquiry
 class Ais10 : public AisMsg {
@@ -2439,7 +2407,6 @@ class Ais12 : public AisMsg {
 
   Ais12(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais12 &msg);
 
 // 13 '=' - See 7
 
@@ -2452,7 +2419,6 @@ class Ais14 : public AisMsg {
 
   Ais14(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais14 &msg);
 
 // 15 - '?' - Interrogation
 class Ais15 : public AisMsg {
@@ -2474,7 +2440,6 @@ class Ais15 : public AisMsg {
 
   Ais15(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais15 &msg);
 
 // 16 - '@' - Assigned mode command
 class Ais16 : public AisMsg {
@@ -2490,7 +2455,6 @@ class Ais16 : public AisMsg {
 
   Ais16(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais16 &msg);
 
 // ITU-R M.823  http://www.itu.int/rec/R-REC-M.823/en
 // 17 - 'A' - GNSS broadcast - TODO(schwehr): only partially coded
@@ -2570,7 +2534,6 @@ class Ais18 : public AisMsg {
 
   Ais18(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais18 &msg);
 
 // 19 - 'C' - Class B extended ship and position
 class Ais19 : public AisMsg {
@@ -2597,7 +2560,6 @@ class Ais19 : public AisMsg {
 
   Ais19(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais19 &msg);
 
 // 20 - 'D' - Data link management
 // TODO(schwehr): consider a vector
@@ -2631,7 +2593,6 @@ class Ais20 : public AisMsg {
 
   Ais20(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais20 &msg);
 
 // 21 - 'E' - Aids to navigation report
 class Ais21 : public AisMsg {
@@ -2657,7 +2618,6 @@ class Ais21 : public AisMsg {
 
   Ais21(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais21 &msg);
 
 // 22 - 'F' - Channel Management
 class Ais22 : public AisMsg {
@@ -2686,7 +2646,6 @@ class Ais22 : public AisMsg {
 
   Ais22(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais22 &msg);
 
 // 23 - 'G' - Group Assignment Command
 class Ais23 : public AisMsg {
@@ -2706,7 +2665,6 @@ class Ais23 : public AisMsg {
 
   Ais23(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais23 &msg);
 
 // 24 - 'H' - Class B Static Data report
 class Ais24 : public AisMsg {
@@ -2731,7 +2689,6 @@ class Ais24 : public AisMsg {
 
   Ais24(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais24 &msg);
 
 // 25 - 'I' - Single slot binary message - addressed or broadcast
 // TODO(schwehr): handle payload
@@ -2749,7 +2706,6 @@ class Ais25 : public AisMsg {
 
   Ais25(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais25 &msg);
 
 // 26 - 'J' - Multi slot binary message with comm state
 // TODO(schwehr): handle payload
@@ -2799,7 +2755,6 @@ class Ais26 : public AisMsg {
 
   Ais26(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais26 &msg);
 
 // 27 - 'K' - Long-range position report - e.g. for satellite receivers
 class Ais27 : public AisMsg {
@@ -2815,7 +2770,6 @@ class Ais27 : public AisMsg {
 
   Ais27(const char *nmea_payload, size_t pad);
 };
-std::ostream& operator<< (std::ostream &o, const Ais27 &msg);
 
 }  // namespace libais
 

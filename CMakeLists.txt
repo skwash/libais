@@ -26,13 +26,15 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
-    if(MSVC)
-        # The vendored gtest uses std::tr1::tuple, which MSVC only provides in C++17 and later on request.
-        add_compile_definitions(_HAS_TR1_NAMESPACE=1 _SILENCE_TR1_NAMESPACE_DEPRECATION_WARNING)
-    else()
-        add_compile_options(-Wno-deprecated-copy)
-    endif()
-    add_subdirectory(third_party/gmock)
+    include(FetchContent)
+    set(INSTALL_GTEST OFF)
+    set(gtest_force_shared_crt ON)
+    FetchContent_Declare(
+        googletest
+        URL https://github.com/google/googletest/archive/refs/tags/v1.17.0.tar.gz
+        FIND_PACKAGE_ARGS NAMES GTest
+    )
+    FetchContent_MakeAvailable(googletest)
 endif()
 
 # include_directories("${PROJECT_BINARY_DIR}/src/libais")
