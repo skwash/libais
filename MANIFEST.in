@@ -3,9 +3,9 @@ include Changelog.md
 include CMakeLists.txt
 include LICENSE
 include Makefile-custom
-include Makefile.am
 include MANIFEST.in
 include README.rst
+include pyproject.toml
 include setup.py
 
 recursive-include bin *

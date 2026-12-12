@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "libais"
+dynamic = ["version"]
+description = "Automatic Identification System decoding - ship tracking"
+readme = "README.rst"
+requires-python = ">=3.13"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Kurt Schwehr", email = "schwehr@gmail.com" }]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "Operating System :: MacOS",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: C++",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: Implementation :: CPython",
+  "Topic :: Communications",
+  "Topic :: Scientific/Engineering :: GIS",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+  "Topic :: Scientific/Engineering :: Interface Engine/Protocol Translator",
+  "Topic :: System :: Networking",
+]
+
+[project.urls]
+Homepage = "https://github.com/schwehr/libais"
+Issues = "https://github.com/schwehr/libais/issues"
+Changelog = "https://github.com/schwehr/libais/blob/main/Changelog.md"
+
+[project.optional-dependencies]
+tests = ["pytest", "pytest-cov"]
+
+[project.scripts]
+libais_stats = "ais.stats:main"
+
+[tool.setuptools]
+script-files = ["bin/aisdecode"]
+
+[tool.setuptools.dynamic]
+version = { attr = "ais.__version__" }
+
+[tool.setuptools.packages.find]
+exclude = ["test", "test.*"]
+
+[tool.pytest.ini_options]
+testpaths = ["ais", "test"]
+python_files = ["*_test.py", "test_*.py"]
+
+[tool.cibuildwheel]
+build = "cp313-* cp314-*"
+skip = "*-win32 *_i686 *-musllinux_aarch64"
+test-extras = ["tests"]
+test-sources = ["test"]
+test-command = "pytest test"
