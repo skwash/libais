@@ -5,49 +5,61 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
-
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-env:
-  PIP_WHEEL_DIR: /home/runner/.cache/pip/wheels
-  PIP_FIND_LINKS: file:///home/runner/.cache/pip/wheels
+permissions:
+  contents: read
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  python:
+    name: Python ${{ matrix.python-version }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
-        python-version: [
-          '3.13',
-          '3.14',
-        ]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest]
+        python-version: ['3.13', '3.14']
     steps:
-      - name: Add required sources and pkgs
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes gcc g++ cmake ninja-build
+      - uses: actions/checkout@v4
 
-      - name: Checkout repo
-        uses: actions/checkout@v2
-
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v2
+      - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-          architecture: 'x64'
-
-      - name: Before install
-        run: |
-          mkdir --parents --verbose ${{ env.PIP_WHEEL_DIR }}
-          pip install setuptools --upgrade
-          pip install pytest --upgrade
+          allow-prereleases: true
 
       - name: Install
-        run: CC=g++ pip install .\[tests\] --upgrade
-        
-      - name: Script
+        run: python -m pip install ".[tests]"
+
+      - name: Test
+        run: python -m pytest ais test --cov=ais --cov-report term-missing
+
+  cpp:
+    name: C++ tests (ASan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install --yes g++ cmake ninja-build
+
+      - name: Build and test
         run: |
-          cmake -G Ninja -B build -S . -DENABLE_ASAN=ON && ninja -C build && ctest --test-dir build --output-on-failure
-          py.test ais test --cov=ais --cov-report term-missing
+          cmake -G Ninja -B build -S . -DENABLE_ASAN=ON
+          ninja -C build
+          ctest --test-dir build --output-on-failure
+
+  sdist:
+    name: Source distribution
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Build and check
+        run: |
+          python -m pip install build twine
+          python -m build --sdist
+          python -m twine check dist/*
