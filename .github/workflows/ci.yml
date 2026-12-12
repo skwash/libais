@@ -34,19 +34,31 @@ jobs:
         run: python -m pytest ais test --cov=ais --cov-report term-missing
 
   cpp:
-    name: C++ tests (ASan)
-    runs-on: ubuntu-latest
+    name: C++ tests on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install build tools
+      - name: Install build tools (Linux)
+        if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install --yes g++ cmake ninja-build
 
-      - name: Build and test
-        run: |
-          cmake -G Ninja -B build -S . -DENABLE_ASAN=ON
-          ninja -C build
-          ctest --test-dir build --output-on-failure
+      - name: Install build tools (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ninja
+
+      - name: Configure
+        run: cmake -B build -S . ${{ runner.os == 'Linux' && '-G Ninja -DENABLE_ASAN=ON' || '' }}
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Test
+        run: ctest --test-dir build --build-config Release --output-on-failure
 
   sdist:
     name: Source distribution
