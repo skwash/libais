@@ -21,6 +21,7 @@ classifiers = [
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
   "Programming Language :: Python :: Implementation :: CPython",
   "Topic :: Communications",
   "Topic :: Scientific/Engineering :: GIS",
@@ -54,7 +55,7 @@ testpaths = ["ais", "test"]
 python_files = ["*_test.py", "test_*.py"]
 
 [tool.cibuildwheel]
-build = "cp313-* cp314-*"
+build = "cp313-* cp314-* cp315-*"
 skip = "*-win32 *_i686 *-musllinux_aarch64"
 test-extras = ["tests"]
 test-sources = ["test"]
