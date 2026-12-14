@@ -67,7 +67,7 @@
 
 """
 
-import codecs
+import builtins
 import sys
 
 import ais.nmea_queue
@@ -99,7 +99,7 @@ def open(name, mode='r', **kwargs):
   if name == '-':
     fobj = sys.stdin
   elif isinstance(name, str):
-    fobj = codecs.open(name, **kwargs)
+    fobj = builtins.open(name, **kwargs)
   elif hasattr(name, 'close') and \
           (hasattr(name, 'next') or hasattr(name, '__next__')):
     fobj = name
