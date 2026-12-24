@@ -510,5 +510,34 @@ class UsgsQueueTest(unittest.TestCase):
                     'vdm_type': 'VDM'}],
             'times': [1429278777, 1429278777]})
 
+class UscgQueueWithoutMetadataTest(unittest.TestCase):
+
+  def testSingleLine(self):
+    line = '!SAVDM,1,1,7,B,18158j001ErSVGdE>>1Unlcp0l1n,0*44'
+    q = uscg.UscgQueue()
+    q.put(line, 7)
+    self.assertEqual(q.qsize(), 1)
+    msg = q.get()
+    self.assertEqual(msg['line_nums'], [7])
+    self.assertEqual(msg['lines'], [line])
+    self.assertEqual(msg['decoded']['id'], 1)
+
+  def testMultipleLines(self):
+    lines = [
+        '!SAVDM,2,1,3,A,55NPRF400001L@OC;K4pThE>1<PtDl4dE:22220O1@D3740HtEP000'
+        '000000,0*0D',
+        '!SAVDM,2,2,3,A,00000000000,2*3D',
+    ]
+    q = uscg.UscgQueue()
+    q.put(lines[0])
+    self.assertEqual(q.qsize(), 0)
+    q.put(lines[1])
+    self.assertEqual(q.qsize(), 1)
+    msg = q.get()
+    self.assertEqual(msg['line_nums'], [1, 2])
+    self.assertEqual(msg['lines'], lines)
+    self.assertEqual(msg['decoded']['id'], 5)
+
+
 if __name__ == '__main__':
   unittest.main()
