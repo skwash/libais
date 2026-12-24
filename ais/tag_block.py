@@ -77,8 +77,10 @@ def Parse(data):
   else:
     return
 
-  result.update({k: util.MaybeToNumber(v)
-                 for k, v in result.items() if k in NUMERIC_FIELDS})
+  for key in NUMERIC_FIELDS:
+    value = result.get(key)
+    if value is not None:
+      result[key] = util.MaybeToNumber(value)
 
   actual = nmea.Checksum(result['metadata'])
   expected = result['tag_checksum'].upper()

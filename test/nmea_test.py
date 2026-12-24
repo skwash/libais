@@ -135,5 +135,13 @@ class LineTypeTest(unittest.TestCase):
                       '1HLv0>@<,0*68'), nmea.TAGB)
 
 
+class ChecksumCharacterTest(unittest.TestCase):
+
+  def testNonAsciiCharacters(self):
+    self.assertEqual(nmea._Checksum(''), '00')
+    self.assertEqual(nmea._Checksum(u'\xe9'), 'E9')
+    self.assertEqual(nmea._Checksum(u'A\u0141'), '100')
+
+
 if __name__ == '__main__':
   unittest.main()

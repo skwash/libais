@@ -12,6 +12,9 @@ class UtilTest(unittest.TestCase):
     self.assertEqual(util.MaybeToNumber([]), [])
     self.assertEqual(util.MaybeToNumber({}), {})
     self.assertEqual(util.MaybeToNumber('a'), 'a')
+    self.assertEqual(util.MaybeToNumber(''), '')
+    self.assertEqual(util.MaybeToNumber('a.b'), 'a.b')
+    self.assertEqual(util.MaybeToNumber('1.2.3'), '1.2.3')
     self.assertEqual(util.MaybeToNumber(1), 1)
     self.assertEqual(util.MaybeToNumber(-3.12), -3.12)
 

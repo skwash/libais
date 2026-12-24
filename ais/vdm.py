@@ -109,15 +109,17 @@ def Parse(data):
   if not isinstance(data, str):
     raise NotImplementedError
 
-  try:
-    result = VDM_RE.search(data).groupdict()
-  except AttributeError:
+  match = VDM_RE.search(data)
+  if not match:
     return
+  result = match.groupdict()
 
-  result.update({k: util.MaybeToNumber(v)
-                 for k, v in result.items() if k in NUMERIC_FIELDS})
+  for key in NUMERIC_FIELDS:  # The regex only lets digits through.
+    if result[key] is not None:
+      result[key] = int(result[key])
 
-  actual = nmea.Checksum(result['vdm'])
+  # VDM_RE fixes the shape: '!', the text to check, '*' and two digits.
+  actual = nmea._Checksum(result['vdm'][1:-3])
   expected = result['checksum']
   if actual != expected:
     return

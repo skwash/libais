@@ -95,8 +95,10 @@ def Parse(data):
   except AttributeError:
     return None
 
-  result.update({k: util.MaybeToNumber(v)
-                 for k, v in result.items() if k in NUMERIC_FIELDS})
+  for key in NUMERIC_FIELDS:
+    value = result.get(key)
+    if value is not None:
+      result[key] = util.MaybeToNumber(value)
 
   return result
 
