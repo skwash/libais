@@ -398,7 +398,6 @@ class AisBitset {
 
   const AisPoint ToAisPoint(size_t start, size_t point_size) const;
 
-
  protected:
   int num_bits;
   int num_chars;

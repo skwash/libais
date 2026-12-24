@@ -125,7 +125,7 @@ TEST(UnarmorTest, SpotCheck) {
 }
 
 TEST(UnarmorTest, RejectsCharactersOutsideTheAlphabet) {
-  for (const char *payload : {"/", "X", "_", "x", "00X", "\xff"}) {
+  for (const char* payload : {"/", "X", "_", "x", "00X", "\xff"}) {
     AisBitset bits;
     EXPECT_EQ(AIS_ERR_BAD_NMEA_CHR, bits.ParseNmeaPayload(payload, 0));
     EXPECT_EQ(0, bits.GetNumChars());
@@ -156,7 +156,9 @@ TEST(BitsetReadTest, AllOffsetsAndLengths) {
         expected = (expected << 1) | expected_bits[i];
       }
       int64_t expected_signed = expected;
-      if (expected_bits[start] && len < 32) expected_signed -= int64_t{1} << len;
+      if (expected_bits[start] && len < 32) {
+        expected_signed -= int64_t{1} << len;
+      }
 
       if (start < static_cast<size_t>(bits.GetNumBits())) bits.SeekTo(start);
       ASSERT_EQ(expected, bits.ToUnsignedInt(start, len))

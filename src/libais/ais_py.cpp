@@ -82,6 +82,7 @@ enum AIS_FI {
 // The name of a dictionary key.  The name must be a string literal: its Python
 // string is cached by address, so the characters there must never change.
 struct DictKey {
+  // Not explicit, so that callers can pass a string literal as the key.
   template <std::size_t N>
   LIBAIS_CONSTEVAL DictKey(const char (&literal)[N])  // NOLINT
       : name(literal) {}
@@ -90,7 +91,8 @@ struct DictKey {
 
 // Python strings for the keys, created on first use.  The GIL guards this.
 static std::unordered_map<const char *, PyObject *> &KeyCache() {
-  static std::unordered_map<const char *, PyObject *> cache;
+  // Never destroyed, so nothing runs for it at program exit.
+  static auto &cache = *new std::unordered_map<const char *, PyObject *>;
   return cache;
 }
 
