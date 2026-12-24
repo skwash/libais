@@ -133,10 +133,9 @@ class UscgQueue(Queue.Queue):
 
     if not metadata_match:
       logger.info('not metadata match')
-      self.unknown_queue.put(line)
+      self.unknown_queue.put(line, self.line_num)
       if not self.unknown_queue.empty():
-        msg = Queue.Queue.get()
-        self.put(msg)
+        Queue.Queue.put(self, self.unknown_queue.get())
       return
 
     match.update(metadata_match)
