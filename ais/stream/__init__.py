@@ -85,7 +85,8 @@ class OutOfSequenceError(StreamError):
   description = 'Part out of sequence'
 
   def __str__(self):
-    return '%(description)s (%(problem)s) for %(bufferSlot)s: %(line_num)s: %(line)s' % self.kw
+    return ('%(description)s (%(problem)s) for %(bufferSlot)s: '
+            '%(line_num)s: %(line)s' % self.kw)
 
 
 class ExpiredMessageError(StreamError):
@@ -313,9 +314,8 @@ def normalize(nmea=sys.stdin,
           del buffers[bufferSlot]  # Overwrite any partials
         elif len(buffers) >= max_groups:
           oldSlot, oldParts = buffers.popitem(last=False)
-          report_error(TooManyIncompleteMessagesError(line_num=stats["line_num"],
-                                                      bufferSlot=oldSlot,
-                                                      parts=oldParts))
+          report_error(TooManyIncompleteMessagesError(
+              line_num=stats["line_num"], bufferSlot=oldSlot, parts=oldParts))
         buffers[bufferSlot] = [newPacket]
         continue
 
