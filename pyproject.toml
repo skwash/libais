@@ -48,7 +48,9 @@ script-files = ["bin/aisdecode"]
 version = { attr = "ais.__version__" }
 
 [tool.setuptools.packages.find]
-exclude = ["test", "test.*"]
+# List the packages. Otherwise other top level directories, such as src and
+# third_party, are installed as namespace packages.
+include = ["ais", "ais.*"]
 
 [tool.pytest.ini_options]
 testpaths = ["ais", "test"]
