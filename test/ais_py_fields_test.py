@@ -12,8 +12,8 @@ import ais
 class Ais6FieldsTest(unittest.TestCase):
 
   def testAis6_1_4Spares(self):
-    msg = ais.decode('61mg=5GcNJ;404A;2LW9jLW9jLW9jLW9jLW9jL0000;00005P000240002h',
-                     2)
+    msg = ais.decode(
+        '61mg=5GcNJ;404A;2LW9jLW9jLW9jLW9jLW9jL0000;00005P000240002h', 2)
     self.assertEqual((1, 4), (msg['dac'], msg['fi']))
     self.assertEqual(300, msg['ack_dac'])
     self.assertEqual([11, 22, 33, 44], [msg['spare2'], msg['spare3'],

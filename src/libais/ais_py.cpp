@@ -1352,8 +1352,7 @@ ais8_1_26_append_pydict(const char *nmea_payload, PyObject *dict,
     case AIS8_1_26_SENSOR_LOCATION:
       {
         Ais8_1_26_Location *rpt =
-            dynamic_cast<Ais8_1_26_Location *>(msg.reports[rpt_num]);
-        assert(rpt != nullptr);
+            static_cast<Ais8_1_26_Location *>(msg.reports[rpt_num]);
         DictSafeSetItem(rpt_dict, "x", "y", rpt->position);
         DictSafeSetItem(rpt_dict, "z", rpt->z);
         DictSafeSetItem(rpt_dict, "owner", rpt->owner);
@@ -1364,8 +1363,7 @@ ais8_1_26_append_pydict(const char *nmea_payload, PyObject *dict,
     case AIS8_1_26_SENSOR_STATION:
       {
         Ais8_1_26_Station *rpt =
-            dynamic_cast<Ais8_1_26_Station *>(msg.reports[rpt_num]);
-        assert(rpt != nullptr);
+            static_cast<Ais8_1_26_Station *>(msg.reports[rpt_num]);
         DictSafeSetItem(rpt_dict, "name", rpt->name);
         DictSafeSetItem(rpt_dict, "spare", rpt->spare);
       }
@@ -1373,8 +1371,7 @@ ais8_1_26_append_pydict(const char *nmea_payload, PyObject *dict,
     case AIS8_1_26_SENSOR_WIND:
       {
         Ais8_1_26_Wind *rpt =
-            dynamic_cast<Ais8_1_26_Wind *>(msg.reports[rpt_num]);
-        assert(rpt != nullptr);
+            static_cast<Ais8_1_26_Wind *>(msg.reports[rpt_num]);
         DictSafeSetItem(rpt_dict, "wind_speed", rpt->wind_speed);
         DictSafeSetItem(rpt_dict, "wind_gust", rpt->wind_gust);
         DictSafeSetItem(rpt_dict, "wind_dir", rpt->wind_dir);
@@ -1394,8 +1391,7 @@ ais8_1_26_append_pydict(const char *nmea_payload, PyObject *dict,
     case AIS8_1_26_SENSOR_WATER_LEVEL:
       {
         Ais8_1_26_WaterLevel *rpt =
-            dynamic_cast<Ais8_1_26_WaterLevel *>(msg.reports[rpt_num]);
-        assert(rpt != nullptr);
+            static_cast<Ais8_1_26_WaterLevel *>(msg.reports[rpt_num]);
         DictSafeSetItem(rpt_dict, "type", rpt->type);
         DictSafeSetItem(rpt_dict, "level", rpt->level);
         DictSafeSetItem(rpt_dict, "trend", rpt->trend);
@@ -1413,8 +1409,7 @@ ais8_1_26_append_pydict(const char *nmea_payload, PyObject *dict,
     case AIS8_1_26_SENSOR_CURR_2D:
       {
         Ais8_1_26_Curr2D *rpt =
-            dynamic_cast<Ais8_1_26_Curr2D *>(msg.reports[rpt_num]);
-        assert(rpt != nullptr);
+            static_cast<Ais8_1_26_Curr2D *>(msg.reports[rpt_num]);
         DictSafeSetItem(rpt_dict, "type", rpt->type);
         DictSafeSetItem(rpt_dict, "spare", rpt->spare);
 
@@ -1433,8 +1428,7 @@ ais8_1_26_append_pydict(const char *nmea_payload, PyObject *dict,
     case AIS8_1_26_SENSOR_CURR_3D:
       {
         Ais8_1_26_Curr3D *rpt =
-            dynamic_cast<Ais8_1_26_Curr3D *>(msg.reports[rpt_num]);
-        assert(rpt != nullptr);
+            static_cast<Ais8_1_26_Curr3D *>(msg.reports[rpt_num]);
         DictSafeSetItem(rpt_dict, "type", rpt->type);
         DictSafeSetItem(rpt_dict, "spare", rpt->spare);
 
@@ -1455,8 +1449,7 @@ ais8_1_26_append_pydict(const char *nmea_payload, PyObject *dict,
     case AIS8_1_26_SENSOR_HORZ_FLOW:
       {
         Ais8_1_26_HorzFlow *rpt =
-            dynamic_cast<Ais8_1_26_HorzFlow *>(msg.reports[rpt_num]);
-        assert(rpt != nullptr);
+            static_cast<Ais8_1_26_HorzFlow *>(msg.reports[rpt_num]);
         DictSafeSetItem(rpt_dict, "spare", rpt->spare);
 
         PyObject *curr_list = PyList_New(3);
@@ -1476,8 +1469,7 @@ ais8_1_26_append_pydict(const char *nmea_payload, PyObject *dict,
     case AIS8_1_26_SENSOR_SEA_STATE:
       {
         Ais8_1_26_SeaState *rpt =
-            dynamic_cast<Ais8_1_26_SeaState *>(msg.reports[rpt_num]);
-        assert(rpt != nullptr);
+            static_cast<Ais8_1_26_SeaState *>(msg.reports[rpt_num]);
         DictSafeSetItem(rpt_dict, "swell_height", rpt->swell_height);
         DictSafeSetItem(rpt_dict, "swell_period", rpt->swell_period);
         DictSafeSetItem(rpt_dict, "swell_dir", rpt->swell_dir);
@@ -1496,8 +1488,7 @@ ais8_1_26_append_pydict(const char *nmea_payload, PyObject *dict,
     case AIS8_1_26_SENSOR_SALINITY:
       {
         Ais8_1_26_Salinity *rpt =
-            dynamic_cast<Ais8_1_26_Salinity *>(msg.reports[rpt_num]);
-        assert(rpt != nullptr);
+            static_cast<Ais8_1_26_Salinity *>(msg.reports[rpt_num]);
         DictSafeSetItem(rpt_dict, "water_temp", rpt->water_temp);
         DictSafeSetItem(rpt_dict, "conductivity", rpt->conductivity);
         DictSafeSetItem(rpt_dict, "pressure", rpt->pressure);
@@ -1511,8 +1502,7 @@ ais8_1_26_append_pydict(const char *nmea_payload, PyObject *dict,
     case AIS8_1_26_SENSOR_WX:
       {
         Ais8_1_26_Wx *rpt =
-            dynamic_cast<Ais8_1_26_Wx *>(msg.reports[rpt_num]);
-        assert(rpt != nullptr);
+            static_cast<Ais8_1_26_Wx *>(msg.reports[rpt_num]);
         DictSafeSetItem(rpt_dict, "air_temp", rpt->air_temp);
         DictSafeSetItem(rpt_dict, "air_temp_sensor_type",
                         rpt->air_temp_sensor_type);
@@ -1531,8 +1521,7 @@ ais8_1_26_append_pydict(const char *nmea_payload, PyObject *dict,
     case AIS8_1_26_SENSOR_AIR_DRAUGHT:
       {
         Ais8_1_26_AirDraught *rpt =
-            dynamic_cast<Ais8_1_26_AirDraught *>(msg.reports[rpt_num]);
-        assert(rpt != nullptr);
+            static_cast<Ais8_1_26_AirDraught *>(msg.reports[rpt_num]);
         DictSafeSetItem(rpt_dict, "draught", rpt->draught);
         DictSafeSetItem(rpt_dict, "gap", rpt->gap);
         DictSafeSetItem(rpt_dict, "forecast_gap", rpt->forecast_gap);
