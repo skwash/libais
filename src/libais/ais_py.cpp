@@ -113,7 +113,8 @@ TupleSafeSetItem(PyObject *tuple, const Py_ssize_t index, PyObject *item) {
 }
 
 void
-DictSafeSetItem(PyObject *dict, const std::string &key, const long val) {  // NOLINT
+DictSafeSetItem(
+    PyObject *dict, const std::string &key, const long val) {  // NOLINT
   DictSetNewItem(dict, key, PyLong_FromLong(val));
 }
 
@@ -785,8 +786,10 @@ ais7_13_to_pydict(const char *nmea_payload, const size_t pad) {
   PyObject *list = PyList_New(msg.dest_mmsi.size());
   for (size_t i = 0; i < msg.dest_mmsi.size(); i++) {
     PyObject *tuple = PyTuple_New(2);
-    TupleSafeSetItem(tuple, 0, PyLong_FromLong(msg.dest_mmsi[i]));  // Steals ref
-    TupleSafeSetItem(tuple, 1, PyLong_FromLong(msg.seq_num[i]));  // Steals ref
+    // Steals ref
+    TupleSafeSetItem(tuple, 0, PyLong_FromLong(msg.dest_mmsi[i]));
+    // Steals ref
+    TupleSafeSetItem(tuple, 1, PyLong_FromLong(msg.seq_num[i]));
     ListSafeSetItem(list, i, tuple);  // Steals ref
   }
   DictSafeSetItem(dict, "acks", list);
@@ -1274,8 +1277,10 @@ ais8_1_24_append_pydict(const char *nmea_payload, PyObject *dict,
   DictSafeSetItem(dict, "last_port", msg.last_port);
 
   PyObject *port_list = PyList_New(2);
-  ListSafeSetItem(port_list, 0, PyUnicode_FromString(msg.next_ports[0].c_str()));
-  ListSafeSetItem(port_list, 1, PyUnicode_FromString(msg.next_ports[0].c_str()));
+  ListSafeSetItem(port_list, 0,
+                  PyUnicode_FromString(msg.next_ports[0].c_str()));
+  ListSafeSetItem(port_list, 1,
+                  PyUnicode_FromString(msg.next_ports[0].c_str()));
 
   PyObject *solas_list = PyList_New(26);
   for (size_t solas_num = 0; solas_num < 26; solas_num++) {
