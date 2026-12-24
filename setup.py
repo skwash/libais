@@ -1,32 +1,15 @@
 #!/usr/bin/env python
 
-"""Setup script for libais"""
+"""Builds the _ais C++ extension. Package metadata lives in pyproject.toml."""
 
 import os
-import sys
 
-from setuptools import setup, find_packages, Extension
-
-
-with open('README.rst') as f:
-    readme = f.read()
-
-
-with open(os.path.join('ais', '__init__.py')) as f:
-  for line in f:
-    if line.strip().startswith('__version__'):
-      # Get version from line but leave as str: __version__ = "0.16" -> 0.16
-      VERSION = line.split('=')[1].strip()[1:-1].strip()
-      break
-
-EXTRA_COMPILE_ARGS = []
-if sys.platform in ('darwin', 'linux', 'linux2'):
-  EXTRA_COMPILE_ARGS = ['-std=c++20']
+from setuptools import setup, Extension
+from setuptools.command.build_ext import build_ext
 
 
 AIS_MODULE = Extension(
   '_ais',
-  extra_compile_args=EXTRA_COMPILE_ARGS,
   sources=[os.path.join('src', 'libais', fn) for fn in (
     'ais_py.cpp',
     'ais.cpp',
@@ -66,52 +49,18 @@ AIS_MODULE = Extension(
   ]
 )
 
-tests_require = [
-    'pytest',
-    'pytest-cov',
-    'pytest-runner',
-]
+
+class BuildExt(build_ext):
+  """Selects the C++20 flag that the active compiler understands."""
+
+  def build_extensions(self):
+    flag = '/std:c++20' if self.compiler.compiler_type == 'msvc' else '-std=c++20'
+    for ext in self.extensions:
+      ext.extra_compile_args = [flag]
+    super().build_extensions()
+
 
 setup(
-  name='libais',
-  version=VERSION,
-  description='Automatic Identification System decoding - ship tracking',
-  long_description=readme,
-  author='Kurt Schwehr',
-  author_email='schwehr@gmail.com',
-  url='https://github.com/schwehr/libais',
-  license='Apache-2.0',
-  classifiers=[
-    'License :: OSI Approved :: Apache Software License',
-    'Development Status :: 4 - Beta',
-    'Intended Audience :: Science/Research',
-    'Operating System :: Android',
-    'Operating System :: iOS',
-    'Operating System :: POSIX',
-    'Programming Language :: C++',
-    'Programming Language :: Python :: 3.13',
-    'Programming Language :: Python :: 3.14',
-    'Programming Language :: Python :: Implementation :: CPython',
-    'Topic :: Communications',
-    'Topic :: Scientific/Engineering :: Information Analysis',
-    'Topic :: System :: Networking',
-    'Topic :: Scientific/Engineering :: GIS',
-    'Topic :: Scientific/Engineering :: Interface Engine/Protocol Translator',
-  ],
-
-  platforms=["POSIX"],
-  scripts=[os.path.join('bin', 'aisdecode')],
-  entry_points={
-    'console_scripts': [
-      'libais_stats=ais.stats:main',
-    ]
-  },
-
   ext_modules=[AIS_MODULE],
-  packages=find_packages(exclude=['test', 'test.*']),
-  extras_require={
-      'tests': tests_require,
-  },
-  tests_require=tests_require,
-  test_suite="test"
+  cmdclass={'build_ext': BuildExt},
 )
