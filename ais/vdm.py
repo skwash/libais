@@ -109,15 +109,17 @@ def Parse(data):
   if not isinstance(data, str):
     raise NotImplementedError
 
-  try:
-    result = VDM_RE.search(data).groupdict()
-  except AttributeError:
+  match = VDM_RE.search(data)
+  if not match:
     return
+  result = match.groupdict()
 
-  result.update({k: util.MaybeToNumber(v)
-                 for k, v in result.items() if k in NUMERIC_FIELDS})
+  for key in NUMERIC_FIELDS:  # The regex only lets digits through.
+    if result[key] is not None:
+      result[key] = int(result[key])
 
-  actual = nmea.Checksum(result['vdm'])
+  # VDM_RE fixes the shape: '!', the text to check, '*' and two digits.
+  actual = nmea._Checksum(result['vdm'][1:-3])
   expected = result['checksum']
   if actual != expected:
     return
@@ -149,6 +151,13 @@ class BareQueue(Queue.Queue):
       self.line_num += 1
       line_num = self.line_num
 
+    msg = self._Process(line, self.line_num)
+    if msg:
+      Queue.Queue.put(self, msg)
+
+  def _Process(self, line, line_num):
+    """Handle one line and return the message it completes, if any."""
+    self.line_num = line_num
     line = line.rstrip()
     match = Parse(line)
 
@@ -162,8 +171,7 @@ class BareQueue(Queue.Queue):
         msg['decoded'] = decoded
       else:
         logger.info('No NMEA match for line: %d, %s', line_num, line)
-      Queue.Queue.put(self, msg)
-      return
+      return msg
 
     sentence_total = int(match['sen_tot'])
     if sentence_total == 1:
@@ -176,13 +184,12 @@ class BareQueue(Queue.Queue):
             'Unable to decode message: %s\n  %d %s', error, line_num, line)
         return
       decoded['md5'] = hashlib.md5(body.encode('utf-8')).hexdigest()
-      Queue.Queue.put(self, {
+      return {
           'line_nums': [line_num],
           'lines': [line],
           'decoded': decoded,
           'matches': [match]
-      })
-      return
+      }
 
     sentence_num = int(match['sen_num'])
     group_id = int(match['seq_id'])
@@ -229,5 +236,5 @@ class BareQueue(Queue.Queue):
     entry['decoded'] = decoded
 
     # Found the final message in a group.
-    Queue.Queue.put(self, entry)
     self.groups.pop(group_id)
+    return entry

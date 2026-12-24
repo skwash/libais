@@ -95,8 +95,10 @@ def Parse(data):
   except AttributeError:
     return None
 
-  result.update({k: util.MaybeToNumber(v)
-                 for k, v in result.items() if k in NUMERIC_FIELDS})
+  for key in NUMERIC_FIELDS:
+    value = result.get(key)
+    if value is not None:
+      result[key] = util.MaybeToNumber(value)
 
   return result
 
@@ -116,6 +118,15 @@ class UscgQueue(Queue.Queue):
     else:
       self.line_num += 1
 
+    # The raw argument: single line messages report None when it is omitted.
+    msg = self._Process(line, line_num)
+    if msg:
+      Queue.Queue.put(self, msg)
+
+  def _Process(self, line, line_num):
+    """Handle one line and return the message it completes, if any."""
+    if line_num is not None:
+      self.line_num = line_num
     line = line.rstrip()
     metadata_match = Parse(line)
     match = vdm.Parse(line)
@@ -128,8 +139,7 @@ class UscgQueue(Queue.Queue):
       }
       if metadata_match:
         msg['match'] = metadata_match
-      Queue.Queue.put(self, msg)
-      return
+      return msg
 
     if not metadata_match:
       logger.info('not metadata match')
@@ -156,13 +166,12 @@ class UscgQueue(Queue.Queue):
             'Unable to decode message: %s\n  %d %s', error, self.line_num, line)
         return
       decoded['md5'] = hashlib.md5(body.encode('utf-8')).hexdigest()
-      Queue.Queue.put(self, {
+      return {
           'line_nums': [line_num],
           'lines': [line],
           'decoded': decoded,
           'matches': [match]
-      })
-      return
+      }
 
     station = match['station'] or 'rUnknown'
     sentence_num = int(match['sen_num'])
@@ -203,8 +212,8 @@ class UscgQueue(Queue.Queue):
       entry['decoded'] = decoded
     else:
       logger.info('Unable to process: %s', entry)
-    Queue.Queue.put(self, entry)
     self.groups.pop(group_id)
+    return entry
 
 
 def DecodeMultiple(message):

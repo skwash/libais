@@ -77,8 +77,10 @@ def Parse(data):
   else:
     return
 
-  result.update({k: util.MaybeToNumber(v)
-                 for k, v in result.items() if k in NUMERIC_FIELDS})
+  for key in NUMERIC_FIELDS:
+    value = result.get(key)
+    if value is not None:
+      result[key] = util.MaybeToNumber(value)
 
   actual = nmea.Checksum(result['metadata'])
   expected = result['tag_checksum'].upper()
@@ -106,15 +108,21 @@ class TagQueue(Queue.Queue):
     else:
       self.line_num += 1
 
+    msg = self._Process(line, self.line_num)
+    if msg:
+      Queue.Queue.put(self, msg)
+
+  def _Process(self, line, line_num):
+    """Handle one line and return the message it completes, if any."""
+    self.line_num = line_num
     line = line.rstrip()
     match = Parse(line)
 
     if not match:
-      Queue.Queue.put(self, {
+      return {
           'line_nums': [self.line_num],
           'lines': [line],
-      })
-      return
+      }
 
     time = util.MaybeToNumber(match['time'])
 
@@ -135,8 +143,7 @@ class TagQueue(Queue.Queue):
           msg['decoded'] = decoded
         else:
           logger.info('No NMEA match for line: %d, %s', self.line_num, line)
-      Queue.Queue.put(self, msg)
-      return
+      return msg
 
     sentence_num = int(match['sentence_num'])
     sentence_total = int(match['sentence_tot'])
@@ -171,8 +178,8 @@ class TagQueue(Queue.Queue):
       entry['decoded'] = decoded
     else:
       logger.info('Unable to process: %s', entry)
-    Queue.Queue.put(self, entry)
     self.groups.pop(group_id)
+    return entry
 
 
 def DecodeTagSingle(tag_block_message):

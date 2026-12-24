@@ -11,6 +11,8 @@ See Also:
   http://catb.org/gpsd/AIVDM.html#_nmea_tag_blocks
 """
 
+import functools
+import operator
 import re
 
 # The lowercase a-f violates NMEA 0183, but allow it.
@@ -35,11 +37,11 @@ ID_BARE_VDM_RE = re.compile(r'[!$][A-Z]{2}VD[MO][^*!$]*\*[0-9A-Fa-f]{2}')
 
 def _Checksum(sentence):
   """Compute the NMEA checksum for a payload."""
-  checksum = 0
-  for char in sentence:
-    checksum ^= ord(char)
-  checksum_str = '%02x' % checksum
-  return checksum_str.upper()
+  try:
+    values = sentence.encode('latin-1')  # One byte per character, as ord().
+  except UnicodeEncodeError:
+    values = map(ord, sentence)
+  return '%02X' % functools.reduce(operator.xor, values, 0)
 
 
 def Checksum(sentence):
