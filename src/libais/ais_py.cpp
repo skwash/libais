@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstddef>
 #include <string>
+#include <unordered_map>
 
 #include <Python.h>
 
@@ -71,6 +72,38 @@ enum AIS_FI {
   AIS_FI_8_367_33_ENVIRONMENTAL = 33, // Environmental Message
 };
 
+// The C++17 fallback in CMakeLists.txt has no consteval.
+#ifdef __cpp_consteval
+#define LIBAIS_CONSTEVAL consteval
+#else
+#define LIBAIS_CONSTEVAL constexpr
+#endif
+
+// The name of a dictionary key.  The name must be a string literal: its Python
+// string is cached by address, so the characters there must never change.
+struct DictKey {
+  template <std::size_t N>
+  LIBAIS_CONSTEVAL DictKey(const char (&literal)[N])  // NOLINT
+      : name(literal) {}
+  const char *name;
+};
+
+// Python strings for the keys, created on first use.  The GIL guards this.
+static std::unordered_map<const char *, PyObject *> &KeyCache() {
+  static std::unordered_map<const char *, PyObject *> cache;
+  return cache;
+}
+
+// Like PyDict_SetItemString, but does not build the key string on every call.
+static void SetItem(PyObject *dict, DictKey key, PyObject *val_obj) {
+  PyObject *&key_obj = KeyCache()[key.name];
+  if (key_obj == nullptr) {
+    key_obj = PyUnicode_InternFromString(key.name);
+    if (key_obj == nullptr) return;
+  }
+  PyDict_SetItem(dict, key_obj, val_obj);
+}
+
 // The helpers below do nothing when the container is null or the value could
 // not be made.  In both cases a Python exception is already set, and decode()
 // discards the partial result.  This lets the message converters build a
@@ -78,15 +111,15 @@ enum AIS_FI {
 
 // Does not take the reference to val_obj.
 void
-DictSafeSetItem(PyObject *dict, const std::string &key, PyObject *val_obj) {
+DictSafeSetItem(PyObject *dict, DictKey key, PyObject *val_obj) {
   if (dict == nullptr || val_obj == nullptr)
     return;
-  PyDict_SetItemString(dict, key.c_str(), val_obj);
+  SetItem(dict, key, val_obj);
 }
 
 // Takes the reference to val_obj.
 void
-DictSetNewItem(PyObject *dict, const std::string &key, PyObject *val_obj) {
+DictSetNewItem(PyObject *dict, DictKey key, PyObject *val_obj) {
   DictSafeSetItem(dict, key, val_obj);
   Py_XDECREF(val_obj);
 }
@@ -113,50 +146,49 @@ TupleSafeSetItem(PyObject *tuple, const Py_ssize_t index, PyObject *item) {
 }
 
 void
-DictSafeSetItem(
-    PyObject *dict, const std::string &key, const long val) {  // NOLINT
+DictSafeSetItem(PyObject *dict, DictKey key, const long val) {  // NOLINT
   DictSetNewItem(dict, key, PyLong_FromLong(val));
 }
 
 void
-DictSafeSetItem(PyObject *dict, const std::string &key, const int val) {
+DictSafeSetItem(PyObject *dict, DictKey key, const int val) {
   DictSetNewItem(dict, key, PyLong_FromLong(val));
 }
 
 void
 DictSafeSetItem(
-    PyObject *dict, const std::string &key, const unsigned int val) {
+    PyObject *dict, DictKey key, const unsigned int val) {
   DictSetNewItem(dict, key, PyLong_FromUnsignedLong(val));
 }
 
 void
-DictSafeSetItem(PyObject *dict, const std::string &key, const std::string &val) {
+DictSafeSetItem(PyObject *dict, DictKey key, const std::string &val) {
   DictSetNewItem(dict, key, PyUnicode_FromString(val.c_str()));
 }
 
 void
-DictSafeSetItem(PyObject *dict, const std::string &key, const char *val) {
+DictSafeSetItem(PyObject *dict, DictKey key, const char *val) {
   DictSetNewItem(dict, key, PyUnicode_FromString(val));
 }
 
 void
-DictSafeSetItem(PyObject *dict, const std::string &key, const bool val) {
+DictSafeSetItem(PyObject *dict, DictKey key, const bool val) {
   DictSafeSetItem(dict, key, val ? Py_True : Py_False);
 }
 
 void
-DictSafeSetItem(PyObject *dict, const std::string &key, const float val) {
+DictSafeSetItem(PyObject *dict, DictKey key, const float val) {
   DictSetNewItem(dict, key, PyFloat_FromDouble(val));
 }
 
 // Python Floats are IEE-754 double precision.
 void
-DictSafeSetItem(PyObject *dict, const std::string &key, const double val) {
+DictSafeSetItem(PyObject *dict, DictKey key, const double val) {
   DictSetNewItem(dict, key, PyFloat_FromDouble(val));
 }
 
 void
-DictSafeSetItem(PyObject *dict, const std::string &x_key, const std::string& y_key,
+DictSafeSetItem(PyObject *dict, DictKey x_key, DictKey y_key,
                 const AisPoint& position) {
   DictSafeSetItem(dict, x_key, position.lng_deg);
   DictSafeSetItem(dict, y_key, position.lat_deg);
@@ -3653,6 +3685,9 @@ PyMODINIT_FUNC PyInit__ais(void) {
 
   if (module == nullptr)
     return nullptr;
+
+  // Drop strings left from an earlier interpreter in an embedding program.
+  KeyCache().clear();
 
   ais_py_exception = PyErr_NewException(exception_name, nullptr, nullptr);
   if (ais_py_exception == nullptr ||
