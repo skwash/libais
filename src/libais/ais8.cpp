@@ -291,7 +291,7 @@ Ais8_1_19::Ais8_1_19(const char *nmea_payload, const size_t pad)
 
   // Some people transmit without the idiodic spare padding
   if (num_bits != 258 && num_bits != 360) {
-    status = AIS_ERR_BAD_BIT_COUNT;
+    AisMsg::status = AIS_ERR_BAD_BIT_COUNT;
     return;
   }
 
@@ -312,7 +312,7 @@ Ais8_1_19::Ais8_1_19(const char *nmea_payload, const size_t pad)
   }
 
   assert(bits.GetRemaining() == 0);
-  status = AIS_OK;
+  AisMsg::status = AIS_OK;
 }
 
 // No 8_1_20
