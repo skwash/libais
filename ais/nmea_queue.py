@@ -132,14 +132,11 @@ class NmeaQueue(Queue.Queue):
     if line_type == nmea.TEXT:
       msg = {'line_nums': [self.line_num], 'lines': [line]}
     elif line_type == nmea.BARE:
-      self.bare_queue.put(line, self.line_num)
-      msg = GetOrNone(self.bare_queue)
+      msg = self.bare_queue._Process(line, self.line_num)
     elif line_type == nmea.TAGB:
-      self.tagb_queue.put(line, self.line_num)
-      msg = GetOrNone(self.tagb_queue)
+      msg = self.tagb_queue._Process(line, self.line_num)
     elif line_type == nmea.USCG:
-      self.uscg_queue.put(line, self.line_num)
-      msg = GetOrNone(self.uscg_queue)
+      msg = self.uscg_queue._Process(line, self.line_num)
     else:
       assert False  # Should never reach here.
 

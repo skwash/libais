@@ -296,5 +296,29 @@ def test_NmeaFile_against_queue(nmea):
         assert e == a
 
 
+class LineNumberTest(unittest.TestCase):
+
+  def testLineNumbersForEveryLineType(self):
+    lines = (
+        'text',
+        '!AIVDM,1,1,,A,14Qle<001fCNvfbR75JRuBGD00Rt,0*35',
+        r'\n:80677,s:b003669952,c:1428884269*2A'
+        r'\!SAVDM,1,1,,B,K8VSqb9LdU28WP8<,0*17',
+        '!SAVDM,1,1,,B,K8VSqb9LdU28WP8<,0*17,b003669952,1428884269',
+    )
+    queue = nmea_queue.NmeaQueue()
+    for line in lines:
+      queue.put(line)
+    queue.put(lines[2], 100)
+    queue.put(lines[3])
+
+    msgs = [queue.get() for _ in range(queue.qsize())]
+    self.assertEqual(
+        [msg['line_type'] for msg in msgs],
+        [nmea.TEXT, nmea.BARE, nmea.TAGB, nmea.USCG, nmea.TAGB, nmea.USCG])
+    self.assertEqual([msg['line_nums'] for msg in msgs],
+                     [[1], [2], [3], [4], [100], [101]])
+
+
 if __name__ == '__main__':
   unittest.main()
