@@ -1,6 +1,8 @@
 // Test basic AIS infrastructure for AIVDM NMEA and AIS bit handling.
 
+#include <cstdint>
 #include <string>
+#include <vector>
 
 #include "ais.h"
 #include "gmock/gmock.h"
@@ -11,28 +13,13 @@ using ::testing::ElementsAre;
 namespace libais {
 namespace {
 
-// Helper class that gives us access to the internal character table and thus
-// let's us test it. Also allows us to easily create an AisBitset out of one
-// of those internal character 6-bitsets.
-class AisBitsetTester : public AisBitset {
- public:
-  static AisBitset FromNmeaOrd(int index) {
-    InitNmeaOrd();
-    assert(index >= 0 && index < 128);
-    AisBitsetTester result;
-    result.initFromBitset6(AisBitset::nmea_ord_[index]);
-    return result;
-  }
-
- protected:
-  void initFromBitset6(const bitset<6>& src) {
-    for (int bit = 0; bit < 6; ++bit) {
-      set(bit, src[bit]);
-    }
-    num_chars = 1;
-    num_bits = 6;
-  }
-};
+// Returns the 6-bit value of one armored payload character.
+unsigned int Unarmor(char c) {
+  AisBitset bits;
+  const char payload[] = {c, '\0'};
+  EXPECT_EQ(AIS_OK, bits.ParseNmeaPayload(payload, 0));
+  return bits.ToUnsignedInt(0, 6);
+}
 
 TEST(GetNthFieldTestEmpty, EmptyStrGetNthField) {
   const std::string line("");
@@ -120,50 +107,77 @@ TEST(GetPadTest, SurviveMalformed) {
   ASSERT_EQ(-1, GetPad(",,,,,,16*13"));
 }
 
-// Can we reverse the bits in a bitset?
-TEST(ReverseBitset6Test, ReverseWorks) {
-  std::bitset<6> zero(0), bits1(0), bits2(0);
-  ASSERT_EQ(bits1, AisBitset::Reverse(bits1));
-  bits1[0] = 1;
-  bits2[5] = 1;
-  ASSERT_NE(bits1, AisBitset::Reverse(bits1));
-  ASSERT_EQ(bits1, AisBitset::Reverse(bits2));
-  bits1 = bits2 = zero;
-  bits1[1] = 1;
-  bits2[4] = 1;
-  ASSERT_EQ(bits1, AisBitset::Reverse(bits2));
-  bits1[2] = 1;
-  bits2[3] = 1;
-  ASSERT_EQ(bits1, AisBitset::Reverse(bits2));
+// Test that removing the NMEA AIS armoring returns the correct numbers.
+TEST(UnarmorTest, SpotCheck) {
+  EXPECT_EQ(0, Unarmor('0'));
+  EXPECT_EQ(1, Unarmor('1'));
+  EXPECT_EQ(9, Unarmor('9'));
+  EXPECT_EQ(10, Unarmor(':'));
+  EXPECT_EQ(16, Unarmor('@'));
+  EXPECT_EQ(17, Unarmor('A'));
+  EXPECT_EQ(34, Unarmor('R'));
+  EXPECT_EQ(39, Unarmor('W'));
+  // X-_ are not used.
+  EXPECT_EQ(40, Unarmor('`'));
+  EXPECT_EQ(41, Unarmor('a'));
+  EXPECT_EQ(63, Unarmor('w'));
+  // x and above are not used.
 }
 
-// Test that the lookup table for NMEA AIS armoring returns the correct numbers.
-TEST(BuildNmeaLookupTest, SpotCheckTable) {
-  ASSERT_EQ(0, AisBitsetTester::FromNmeaOrd(48).ToUnsignedInt(0, 6));
-  ASSERT_EQ(1, AisBitsetTester::FromNmeaOrd(49).ToUnsignedInt(0, 6));
-  ASSERT_EQ(9, AisBitsetTester::FromNmeaOrd(57).ToUnsignedInt(0, 6));
-  ASSERT_EQ(10, AisBitsetTester::FromNmeaOrd(58).ToUnsignedInt(0, 6));
-  ASSERT_EQ(16, AisBitsetTester::FromNmeaOrd(64).ToUnsignedInt(0, 6));
-  ASSERT_EQ(17, AisBitsetTester::FromNmeaOrd(65).ToUnsignedInt(0, 6));
+TEST(UnarmorTest, RejectsCharactersOutsideTheAlphabet) {
+  for (const char *payload : {"/", "X", "_", "x", "00X", "\xff"}) {
+    AisBitset bits;
+    EXPECT_EQ(AIS_ERR_BAD_NMEA_CHR, bits.ParseNmeaPayload(payload, 0));
+    EXPECT_EQ(0, bits.GetNumChars());
+  }
+}
 
-  ASSERT_EQ(0, AisBitsetTester::FromNmeaOrd('0').ToUnsignedInt(0, 6));
-  ASSERT_EQ(1, AisBitsetTester::FromNmeaOrd('1').ToUnsignedInt(0, 6));
-  ASSERT_EQ(9, AisBitsetTester::FromNmeaOrd('9').ToUnsignedInt(0, 6));
-  ASSERT_EQ(10, AisBitsetTester::FromNmeaOrd(58).ToUnsignedInt(0, 6));
-  ASSERT_EQ(16, AisBitsetTester::FromNmeaOrd(64).ToUnsignedInt(0, 6));
-  ASSERT_EQ(17, AisBitsetTester::FromNmeaOrd(65).ToUnsignedInt(0, 6));
-  ASSERT_EQ(34, AisBitsetTester::FromNmeaOrd(
-      static_cast<int>('R')).ToUnsignedInt(0, 6));
-  ASSERT_EQ(34, AisBitsetTester::FromNmeaOrd('R').ToUnsignedInt(0, 6));
-  ASSERT_EQ(39, AisBitsetTester::FromNmeaOrd('W').ToUnsignedInt(0, 6));
-  ASSERT_EQ(39, AisBitsetTester::FromNmeaOrd(87).ToUnsignedInt(0, 6));
-  // W-_ not used
-  ASSERT_EQ(40, AisBitsetTester::FromNmeaOrd(96).ToUnsignedInt(0, 6));
-  ASSERT_EQ(40, AisBitsetTester::FromNmeaOrd('`').ToUnsignedInt(0, 6));
-  ASSERT_EQ(41, AisBitsetTester::FromNmeaOrd('a').ToUnsignedInt(0, 6));
-  ASSERT_EQ(63, AisBitsetTester::FromNmeaOrd('w').ToUnsignedInt(0, 6));
-  ASSERT_EQ(63, AisBitsetTester::FromNmeaOrd(119).ToUnsignedInt(0, 6));
-  // x and above not used
+// Reads every start and length in the longest payload and compares each value
+// to one built a bit at a time, to cover reads that straddle internal words.
+TEST(BitsetReadTest, AllOffsetsAndLengths) {
+  const std::string alphabet(
+      "0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVW`abcdefghijklmnopqrstuvw");
+  std::string payload;
+  std::vector<int> expected_bits;
+  for (size_t i = 0; i < MAX_BITS / 6; ++i) {
+    const size_t value = (i * 37 + 11) % 64;
+    payload += alphabet[value];
+    for (int bit = 5; bit >= 0; --bit) {
+      expected_bits.push_back((value >> bit) & 1);
+    }
+  }
+  AisBitset bits;
+  ASSERT_EQ(AIS_OK, bits.ParseNmeaPayload(payload.c_str(), 0));
+
+  for (size_t len = 1; len <= 32; ++len) {
+    for (size_t start = 0; start + len <= expected_bits.size(); ++start) {
+      uint32_t expected = 0;
+      for (size_t i = start; i < start + len; ++i) {
+        expected = (expected << 1) | expected_bits[i];
+      }
+      int64_t expected_signed = expected;
+      if (expected_bits[start] && len < 32) expected_signed -= int64_t{1} << len;
+
+      if (start < static_cast<size_t>(bits.GetNumBits())) bits.SeekTo(start);
+      ASSERT_EQ(expected, bits.ToUnsignedInt(start, len))
+          << "start " << start << " len " << len;
+      if (len < 32) {
+        bits.SeekTo(start);
+        ASSERT_EQ(expected_signed, bits.ToInt(start, len))
+            << "start " << start << " len " << len;
+      }
+    }
+  }
+}
+
+// A shorter payload must not see bits left over from a longer one.
+TEST(BitsetReadTest, ParseClearsEarlierPayload) {
+  AisBitset bits;
+  ASSERT_EQ(AIS_OK, bits.ParseNmeaPayload("wwwwwwwwwwwwwwwwwwww", 0));
+  ASSERT_EQ(AIS_OK, bits.ParseNmeaPayload("0", 0));
+  EXPECT_EQ(0, bits.ToUnsignedInt(0, 6));
+  EXPECT_EQ(AIS_OK, bits.ParseNmeaPayload("00000000000000000000", 0));
+  EXPECT_EQ(0, bits.ToUnsignedInt(0, 32));
 }
 
 // Tests that parsing an input initializes the members correctly.
