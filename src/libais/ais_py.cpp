@@ -1283,7 +1283,7 @@ ais8_1_24_append_pydict(const char *nmea_payload, PyObject *dict,
 
   PyObject *port_list = PyList_New(2);
   PyList_SetItem(port_list, 0, PyUnicode_FromString(msg.next_ports[0].c_str()));
-  PyList_SetItem(port_list, 1, PyUnicode_FromString(msg.next_ports[0].c_str()));
+  PyList_SetItem(port_list, 1, PyUnicode_FromString(msg.next_ports[1].c_str()));
 
   PyObject *solas_list = PyList_New(26);
   for (size_t solas_num = 0; solas_num < 26; solas_num++) {
