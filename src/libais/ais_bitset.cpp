@@ -1,7 +1,6 @@
-#include <array>
-#include <bitset>
 #include <cassert>
 #include <cstddef>
+#include <cstdint>
 #include <cstring>
 #include <iostream>
 #include <string>
@@ -16,15 +15,13 @@ AIS_STATUS AisBitset::ParseNmeaPayload(const char *nmea_payload, int pad) {
   assert(nmea_payload);
   assert(pad >= 0 && pad < 6);
 
-  InitNmeaOrd();
-
   num_bits = 0;
   current_position = 0;
-  reset();
+  std::memset(words_, 0, sizeof(words_));
 
   num_chars = strlen(nmea_payload);
 
-  const size_t max_chars = size()/6;
+  const size_t max_chars = MAX_BITS / 6;
   if (static_cast<size_t>(num_chars) > max_chars) {
 #ifdef LIBAIS_DEBUG
     std::cerr << "ERROR: message longer than max allowed size (" << max_chars
@@ -35,18 +32,23 @@ AIS_STATUS AisBitset::ParseNmeaPayload(const char *nmea_payload, int pad) {
     return AIS_ERR_MSG_TOO_LONG;
   }
 
-  size_t bit = 0;
-  for (size_t idx = 0; nmea_payload[idx] != '\0' && idx < max_chars; idx++) {
+  for (size_t idx = 0; idx < static_cast<size_t>(num_chars); idx++) {
     int const c = static_cast<int>(nmea_payload[idx]);
     if (c < 48 || c > 119 || (c >= 88 && c <= 95)) {
       // Make it clear that nothing valuable is in here.
-      reset();
+      std::memset(words_, 0, sizeof(words_));
       num_chars = 0;
       return AIS_ERR_BAD_NMEA_CHR;
     }
-    for (size_t offset = 0; offset < 6; offset++) {
-      set(bit++, nmea_ord_[c].test(offset));
-    }
+    // Remove the armoring: '0'-'W' are 0-39 and '`'-'w' are 40-63.
+    std::uint64_t const value = c < 88 ? c - 48 : c - 56;
+
+    // Place the 6 bits, which may straddle two words.
+    std::uint64_t const top = value << 58;
+    size_t const word = idx * 6 / 64;
+    size_t const shift = idx * 6 % 64;
+    words_[word] |= top >> shift;
+    if (shift > 58) words_[word + 1] |= top << (64 - shift);
   }
 
   num_bits = num_chars * 6 - pad;
@@ -73,7 +75,7 @@ bool AisBitset::operator[](size_t pos) const {
   assert(current_position == pos);
 
   current_position = pos + 1;
-  return bitset<MAX_BITS>::operator[](pos);
+  return Extract(pos, 1) != 0;
 }
 
 unsigned int AisBitset::ToUnsignedInt(const size_t start,
@@ -84,15 +86,8 @@ unsigned int AisBitset::ToUnsignedInt(const size_t start,
 
   assert(current_position == start);
 
-  unsigned int result = 0;
-  size_t const end = start + len;
-  for (size_t i = start; i < end; ++i) {
-    result <<= 1;
-    if (test(i))
-      result |= 1;
-  }
-
-  current_position = end;
+  unsigned int const result = Extract(start, len);
+  current_position = start + len;
   return result;
 }
 
@@ -103,18 +98,11 @@ int AisBitset::ToInt(const size_t start, const size_t len)  const {
 
   assert(current_position == start);
 
-  // Converting the sub-bitset to a signed number, per "Two's complement":
-  // - If negative, invert all the bits, then add 1.
-  bool const is_positive = (len == 32 || !test(start));
-  int result = 0;
-  size_t const end = start + len;
-  for (size_t i = start; i < end; ++i) {
-    result <<= 1;
-    if (test(i) == is_positive)
-      result |= 1;
-  }
-  current_position = end;
-  return is_positive ? result : -(result + 1);
+  unsigned int const value = Extract(start, len);
+  current_position = start + len;
+  if (len == 0 || len >= 32) return static_cast<int>(value);
+  // Two's complement: move the sign bit to the top, then shift it back down.
+  return static_cast<int>(value << (32 - len)) >> (32 - len);
 }
 
 std::string AisBitset::ToString(const size_t start, const size_t len) const {
@@ -165,35 +153,6 @@ const AisPoint AisBitset::ToAisPoint(const size_t start,
 }
 
 
-// static private
-
-void AisBitset::InitNmeaOrd() {
-  if (nmea_ord_initialized_) {
-    return;
-  }
-
-  for (int c = 48; c < 88; c++) {
-    int const val = c - 48;
-    nmea_ord_[c] = Reverse(bitset<6>(val));
-  }
-  for (int c = 88; c < 128; c++) {
-    int val = c - 48;
-    val -= 8;
-    nmea_ord_[c] = Reverse(bitset<6>(val));
-  }
-  nmea_ord_initialized_ = true;
-}
-
-std::bitset<6> AisBitset::Reverse(const bitset<6> &bits) {
-  bitset<6> out;
-  for (size_t i = 0; i < 6; i++)
-    out[5 - i] = bits[i];
-  return out;
-}
-
-bool AisBitset::nmea_ord_initialized_ = false;
-
-std::array<std::bitset<6>, 128> AisBitset::nmea_ord_;
 // For decoding str bits inside of a binary message.
 const char AisBitset::bits_to_char_tbl_[] = "@ABCDEFGHIJKLMNOPQRSTUVWXYZ"
     "[\\]^- !\"#$%&`()*+,-./0123456789:;<=>?";

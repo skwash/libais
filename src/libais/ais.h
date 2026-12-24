@@ -6,13 +6,13 @@
 #define LIBAIS_AIS_H_
 
 #include <array>
-#include <bitset>
 #include <cassert>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
 #include <iostream>
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -376,7 +376,7 @@ std::ostream& operator<< (std::ostream &o, const AisPoint &position);
 //////////////////////////////////////////////////////////////////////
 static const int MAX_BITS = 1192;
 
-class AisBitset : protected std::bitset<MAX_BITS> {
+class AisBitset {
  public:
   AisBitset();
 
@@ -398,18 +398,11 @@ class AisBitset : protected std::bitset<MAX_BITS> {
 
   const AisPoint ToAisPoint(size_t start, size_t point_size) const;
 
-  // Visible for testing.
-  static bitset<6> Reverse(const bitset<6> &bits);
-
  protected:
   int num_bits;
   int num_chars;
 
-  static bool nmea_ord_initialized_;
-  static std::array<bitset<6>, 128> nmea_ord_;
   static const char bits_to_char_tbl_[];
-
-  static void InitNmeaOrd();
 
  private:
   // This will help uncover dicontinuities when querying sequential bits, i.e.
@@ -422,6 +415,22 @@ class AisBitset : protected std::bitset<MAX_BITS> {
   // redundant and the only purpose is to discover typos in the bit positions in
   // each message's parse method, i.e. debugging.
   mutable int current_position;
+
+  // The payload bits in wire order. The first bit is the most significant bit
+  // of words_[0]. There is one spare word so that Extract can always read two.
+  static constexpr size_t kNumWords = MAX_BITS / 64 + 2;
+  std::uint64_t words_[kNumWords] = {};
+
+  // Returns the len bits starting at start, for len up to 32.
+  unsigned int Extract(size_t start, size_t len) const {
+    if (len == 0) return 0;
+    if (start + len > MAX_BITS) throw std::out_of_range("AisBitset");
+    const size_t word = start / 64;
+    const size_t shift = start % 64;
+    std::uint64_t window = words_[word] << shift;
+    if (shift != 0) window |= words_[word + 1] >> (64 - shift);
+    return static_cast<unsigned int>(window >> (64 - len));
+  }
 };
 
 class AisMsg {
